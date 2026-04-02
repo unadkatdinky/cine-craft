@@ -51,3 +51,30 @@ func GetUserWatchlist(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(movies)
 }
+
+// AddToWatchlist handles POST /api/user/watchlist/add
+func AddToWatchlist(w http.ResponseWriter, r *http.Request) {
+	var input struct {
+		Title     string `json:"title"`
+		PosterUrl string `json:"poster_url"`
+		Vibe      string `json:"vibe"`
+	}
+
+	// 1. Decode the JSON from Next.js
+	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+		http.Error(w, "Invalid input", http.StatusBadRequest)
+		return
+	}
+
+	// 2. Insert into PostgreSQL (Hardcoding UserID 1 for now)
+	query := `INSERT INTO watchlist (user_id, title, poster_url, vibe_tag) VALUES ($1, $2, $3, $4)`
+	_, err := database.DB.Exec(query, 1, input.Title, input.PosterUrl, input.Vibe)
+	
+	if err != nil {
+		http.Error(w, "Database error", http.StatusInternalServerError)
+		return
+	}
+
+	w.WriteHeader(http.StatusCreated)
+	json.NewEncoder(w).Encode(map[string]string{"message": "Movie added to your vault!"})
+}

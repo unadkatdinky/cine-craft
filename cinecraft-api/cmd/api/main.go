@@ -55,6 +55,7 @@ func main() {
 		
 		// This route is now protected!
 		r.Get("/api/user/watchlist", handlers.GetUserWatchlist) 
+		r.Post("/api/user/watchlist/add", handlers.AddToWatchlist)
 	})
 
 	port := "8080"
